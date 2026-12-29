@@ -16,8 +16,9 @@ function build(drives, { env, platform = process.platform } = {}) {
   for (const d of drives) {
     const vols = (d.volumes || []).map((v) => {
       const win = platform === 'win32', letter = win ? v.mount.charAt(0).toUpperCase() : '';
-      // bez systemu plików Windows nie podaje rozmiaru, więc bierzemy rozmiar partycji
-      return { id: win ? `vol:${letter}` : `vol:${v.dev}`, type: 'volume', drive: d.id, index: d.index, print: d.print || '', letter, mount: v.mount, dev: v.dev || '', under: v.under || [], path: win ? `\\\\.\\${letter}:` : v.dev, label: v.label || '', fs: v.fs || '', size: v.size || v.psize || 0, free: v.free, system: isSystem(v.mount || '', env, platform) };
+      /* Rozmiar partycji, nie ten z systemu plików: dla FAT Windows podaje sam obszar danych (bez początku i tablic), a bez systemu plików nic.
+         Koniec, którego przez literę dysku nie da się odczytać, odcina layout() w volumes.js. */
+      return { id: win ? `vol:${letter}` : `vol:${v.dev}`, type: 'volume', drive: d.id, index: d.index, print: d.print || '', letter, mount: v.mount, dev: v.dev || '', under: v.under || [], path: win ? `\\\\.\\${letter}:` : v.dev, label: v.label || '', fs: v.fs || '', size: v.psize || v.size || 0, free: v.free, system: isSystem(v.mount || '', env, platform) };
     });
     map.set(d.id, { id: d.id, type: 'drive', drive: d.id, index: d.index, print: d.print || '', path: d.devicePath, under: d.under || [], size: d.sizeBytes, label: d.model || '', system: vols.some((v) => v.system), info: d });
     for (const v of vols) map.set(v.id, v);

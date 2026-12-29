@@ -35,7 +35,7 @@ t('Linux: inny dysk dozwolony, nieznane miejsce nie', async () => { assert.equal
 t('źródła: ścieżek nie widać w opisie dla okna, rozmiar partycji bez systemu plików', async () => {
   const drives = D.normalizeWindows({ drives: [{ index: 0, model: 'ACME', serial: 'S1', size: 1000000, iface: 'IDE', pnp: '', pd: { MediaType: 'SSD', Size: 1000448 }, volumes: [{ letter: 'C', fs: 'NTFS', size: 900000, free: 1, psize: 950000 }, { letter: 'F', fs: null, size: null, psize: 40960 }] }] });
   assert.equal(drives[0].sizeBytes, 1000448); const m = S.build(drives, { env: { SystemDrive: 'C:' }, platform: 'win32' });
-  assert.equal(m.get('vol:C').path, '\\\\.\\C:'); assert.equal(m.get('vol:C').system, true); assert.equal(m.get('vol:F').size, 40960); assert.equal(m.get('win:0').system, true); assert.equal(m.get('win:0').print, 'ACME|S1|1000000');
+  assert.equal(m.get('vol:C').path, '\\\\.\\C:'); assert.equal(m.get('vol:C').system, true); assert.equal(m.get('vol:F').size, 40960); assert.equal(m.get('vol:C').size, 950000); assert.equal(m.get('win:0').system, true); assert.equal(m.get('win:0').print, 'ACME|S1|1000000');
   m.set('i', S.image('/tajne/kopia.img', 5)); const d = S.describe(m); assert(!/\\\\\.|PHYSICALDRIVE|tajne/i.test(JSON.stringify([d.drives, d.images.map((i) => i.label)]))); assert.equal(d.drives[0].volumes.length, 2);
 });
 t('ostrzeżenie o stanie dysku tylko przy uszkodzeniu', async () => { const f = (level, key) => S.hurt({ smartInfo: { findings: [{ level, key }] } }); assert.equal(f('bad', 'temp'), false); assert.equal(f('warn', 'wear'), false); assert.equal(f('bad', 'smart'), true); assert.equal(f('warn', 'errors'), true); assert.equal(f('info', 'errors'), false); /* brak danych to nie uszkodzenie */ });

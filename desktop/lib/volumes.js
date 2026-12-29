@@ -24,7 +24,8 @@ async function partitions(rd) {
 }
 /** Lista obszarów do przeszukania. Cały nośnik bez rozpoznanego systemu plików też jest obszarem (głębokie szukanie). */
 async function layout(rd) {
-  const whole = await openVolume(rd, 0, rd.size); if (whole) return [{ off: 0, size: rd.size, vol: whole }];
+  const whole = await openVolume(rd, 0, rd.size); if (whole) { if (/^\\\\\.\\[a-z]:$/i.test(rd.path) && whole.size > 0 && whole.size < rd.size) rd.size = whole.size; // Windows przez literę dysku czyta tylko do końca systemu plików
+    return [{ off: 0, size: rd.size, vol: whole }]; }
   const out = []; for (const p of await partitions(rd)) out.push({ ...p, vol: await openVolume(rd, p.off, p.size) });
   return out.length ? out : [{ off: 0, size: rd.size, vol: null }];
 }
