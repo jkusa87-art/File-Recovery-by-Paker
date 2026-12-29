@@ -64,6 +64,9 @@ jobs:
           $env:PAKER_APP = 'desktop/dist/win-unpacked/resources/app.asar'
           & (Resolve-Path desktop/node_modules/electron/dist/electron.exe) tests/windows.cjs N F X R | Out-String -Stream
           if ($LASTEXITCODE -ne 0) { throw "próba na dyskach" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: obrazy, path: '${{ runner.temp }}/*.img.gz' }
       - name: Okno programu zostaje otwarte
         shell: pwsh
         run: |
