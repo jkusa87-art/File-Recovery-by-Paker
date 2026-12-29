@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://pakersoft.com; connect-src 'self' https://pakersoft.com">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File Recovery by Paker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="paker-theme.css">
+  <script src="paker-theme.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img id="logo" class="logo" src="frames/f0.png" alt="">
+      <div>
+        <h1 data-notr><i id="appName">File Recovery</i> <span>by Paker</span></h1>
+        <p class="tag"><span>odzyska skasowane pliki</span> <span>(wersja testowa)</span></p>
+      </div>
+    </div>
+    <select id="lang" aria-label="Language" data-notr></select>
+  </header>
+
+  <div id="note" class="note-bar" data-notr hidden></div>
+
+  <div class="layout">
+    <aside>
+      <div class="ahead"><h2>Skąd odzyskać pliki?</h2><button id="refresh" class="link">Odśwież</button></div>
+      <div id="sources" class="sources" data-notr></div>
+      <div class="afoot">
+        <button id="openImage">Otwórz kopię dysku (.img)</button>
+        <button id="loadSession">Wczytaj wyniki szukania</button>
+      </div>
+    </aside>
+
+    <main>
+      <section id="vStart" class="view start">
+        <img id="hero" src="frames/f0.png" alt="">
+        <h3 id="pick" data-notr></h3>
+        <p class="keep">Nie zapisuj nic na tym dysku, dopóki nie odzyskasz plików. Każdy nowy plik może zniszczyć skasowane dane.</p>
+        <ul id="warn" class="warn" data-notr></ul>
+        <div class="modes">
+          <div class="mode"><h4>Szybkie szukanie</h4><p>Znajduje niedawno skasowane pliki razem z nazwami i folderami. Zwykle trwa kilka minut.</p><button id="fast" class="main">Szukaj szybko</button></div>
+          <div class="mode"><h4>Głębokie szukanie</h4><p>Przeszukuje też cały dysk po zawartości. Pomaga po formatowaniu, ale może trwać kilka godzin, a część plików nie będzie miała nazw.</p><button id="deep" class="main">Szukaj głęboko</button></div>
+          <div class="mode"><h4>Kopia dysku</h4><p>Zapisuje cały dysk do jednego pliku na innym dysku. Najlepsze przy uszkodzonym dysku: plików szukasz potem w kopii.</p><button id="copy">Zrób kopię</button></div>
+        </div>
+      </section>
+
+      <section id="vWork" class="view work" data-notr hidden>
+        <img id="heroWork" src="frames/f0.png" alt="">
+        <h3 id="wTitle"></h3>
+        <div class="bar"><i id="wBar"></i></div>
+        <p id="wText"></p><p id="wLeft" class="muted"></p>
+        <button id="stop"></button>
+      </section>
+
+      <section id="vResults" class="view results" hidden>
+        <div class="tools">
+          <button id="back">Nowe szukanie</button>
+          <button id="more" class="main" hidden data-notr></button>
+          <button id="saveSession">Zapisz wyniki szukania</button>
+          <input id="text" type="search" placeholder="Szukaj po nazwie…" aria-label="Szukaj po nazwie…">
+          <label class="chk"><input type="checkbox" id="hideBad" checked> <span>Ukryj zniszczone</span></label>
+        </div>
+        <div id="kinds" class="kinds" data-notr></div>
+        <p id="info" class="info" data-notr hidden></p>
+        <div class="split">
+          <div class="table" data-notr>
+            <div class="row head" id="thead"></div>
+            <div id="scroll" class="scroll" tabindex="0" role="listbox" aria-multiselectable="true"><div id="rows"></div></div>
+            <div id="none" class="none" hidden></div>
+          </div>
+          <div id="side" class="side" data-notr></div>
+        </div>
+        <div class="save" data-notr>
+          <div class="sum"><b id="picked"></b><span id="destText"></span><em id="destWhy" hidden></em></div>
+          <button id="pickDest"></button><button id="go" class="main"></button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal" data-notr hidden><div class="mbox" role="dialog" aria-modal="true"><h3 id="mTitle"></h3><p id="mText"></p><div id="mBtns" class="mbtns"></div></div></div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+  <script src="paker-ads.js" data-app="file-recovery" data-css="paker-ads.css" defer></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Program dołączony do File Recovery by Paker (uruchamiany jako osobny proces)
+
+smartmontools 7.5 (Windows) / wersja z Ubuntu (Linux) – smartctl, odczyt stanu dysku
+  Licencja: GNU GPL v2 lub nowsza. https://www.smartmontools.org/
+  Kod źródłowy: https://github.com/smartmontools/smartmontools oraz archiwum źródeł dołączone do wydania programu.

@@ -1,0 +1,9 @@
+node_modules/
+desktop/vendor/win/
+desktop/vendor/win7/
+desktop/vendor/linux/
+desktop/dist/
+desktop/dist-win7/
+desktop/installer/*.exe
+smartmontools-src/
+*.log

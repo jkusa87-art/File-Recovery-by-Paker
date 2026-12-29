@@ -1,0 +1,31 @@
+{
+  "name": "file-recovery-by-paker",
+  "productName": "File Recovery by Paker",
+  "version": "0.9.0",
+  "description": "File Recovery by Paker – odzyska skasowane pliki",
+  "author": "PakerSoft (https://pakersoft.com)",
+  "license": "GPL-3.0",
+  "main": "main.js",
+  "homepage": "https://pakersoft.com/",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/test.js && node test/guard.js && node test/i18n.js",
+    "dist:win": "electron-builder --win dir --publish never",
+    "dist:linux": "electron-builder --linux AppImage --publish never"
+  },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.pakersoft.filerecovery",
+    "productName": "File Recovery by Paker",
+    "files": ["main.js", "menu-pol.js", "paker-folder.js", "preload.js", "lib/**", "renderer/**", "build/icon.png"],
+    "asarUnpack": ["lib/**"],
+    "win": {
+      "target": "dir", "icon": "build/icon.ico", "requestedExecutionLevel": "requireAdministrator",
+      "extraResources": [{ "from": "vendor/win", "to": "tools" }, { "from": "vendor/THIRD-PARTY.txt", "to": "tools/THIRD-PARTY.txt" }]
+    },
+    "linux": {
+      "target": ["AppImage"], "icon": "build/icon.png", "category": "System", "artifactName": "FileRecovery-Linux.${ext}",
+      "extraResources": [{ "from": "vendor/linux", "to": "tools" }, { "from": "vendor/THIRD-PARTY.txt", "to": "tools/THIRD-PARTY.txt" }]
+    }
+  }
+}
