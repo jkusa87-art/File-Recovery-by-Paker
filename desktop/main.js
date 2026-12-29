@@ -7,7 +7,7 @@ require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const fs = require('fs'), path = require('path');
 const saveDir = require('./paker-folder')('Odzyskiwanie plików', 'File Recovery'); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
 const drivesLib = require('./lib/drives'), sources = require('./lib/sources'), guard = require('./lib/guard');
-const { Job } = require('./lib/job'), { freeSpace } = require('./lib/free'), { safe } = require('./lib/recover');
+const { Job } = require('./lib/job'), { freeSpace } = require('./lib/free'), { safe, makeDir } = require('./lib/recover');
 
 const SITE = 'https://pakersoft.com/';
 let win = null, list = new Map(), images = new Map(), admin = false;
@@ -110,7 +110,7 @@ on('recover', ({ folders }) => task('recover', async () => {
   if (!source) fail('GONE');
   const dir = dest || saveDir.current();
   await mustBeElsewhere(source, dir);
-  await fs.promises.mkdir(dir, { recursive: true });
+  await makeDir(dir);
   await mustBeElsewhere(source, dir); // po utworzeniu: folder jest naprawdę tam, gdzie miał być
   const need = await job.run('picked'), free = await freeSpace(dir); if (free != null && free < need.bytes) fail('ENOSPC');
   const names = {}; for (const k of ['image', 'video', 'audio', 'doc', 'archive', 'other']) names[k] = safe((folders && folders[k]) || k);

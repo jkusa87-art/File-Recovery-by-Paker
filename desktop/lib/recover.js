@@ -13,8 +13,10 @@ async function* data(rd, f) {
 }
 const FOLDER = { image: 'Images', video: 'Video', audio: 'Audio', doc: 'Documents', archive: 'Archives', other: 'Other' };
 function target(dest, f, folders = FOLDER) { const parts = f.src === 'name' ? f.dir.map((d) => (d === '?' ? '_' : safe(d))) : [folders[kindOf(f.ext)], f.ext.toUpperCase()]; return { dir: path.join(dest, ...parts), name: safe(f.name) }; }
+// Windows odmawia (EPERM) utworzenia katalogu głównego dysku, np. E:\, choć on już istnieje
+async function makeDir(d) { const is = async () => { try { return (await fs.promises.stat(d)).isDirectory(); } catch { return false; } }; if (await is()) return; try { await fs.promises.mkdir(d, { recursive: true }); } catch (e) { if (!(await is())) throw e; } }
 async function create(dir, name) { // nigdy nie nadpisuje istniejących plików
-  await fs.promises.mkdir(dir, { recursive: true }); const e = path.extname(name), b = name.slice(0, name.length - e.length);
+  await makeDir(dir); const e = path.extname(name), b = name.slice(0, name.length - e.length);
   for (let i = 1; i < 100000; i++) { const p = path.join(dir, i === 1 ? name : `${b} (${i})${e}`); try { return [await fs.promises.open(p, 'wx'), p]; } catch (x) { if (x.code !== 'EEXIST') throw x; } } throw new Error('NAME');
 }
 async function recoverAll(rd, files, dest, { folders } = {}, onProgress, ctl) {
@@ -30,4 +32,4 @@ async function recoverAll(rd, files, dest, { folders } = {}, onProgress, ctl) {
   }
   return { ok, errors, cancelled: !!ctl.cancelled, total: files.length };
 }
-module.exports = { recoverAll, data, target, safe };
+module.exports = { recoverAll, makeDir, data, target, safe };

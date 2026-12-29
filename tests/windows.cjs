@@ -14,7 +14,7 @@ require(path.join(APP, 'main.js'));
   let L; for (let i = 0; i < 60; i++) { L = await api('list'); if (L.ok) break; await wait(1000); } L = L.ok; console.log(JSON.stringify(L.drives, null, 1)); assert.equal(L.admin, true);
   const vol = (l) => L.drives.flatMap((d) => d.volumes).find((v) => v.id === 'vol:' + l), diskOf = (l) => L.drives.find((d) => d.volumes.some((v) => v.id === 'vol:' + l)).id;
   assert(vol('C').system, 'C: systemowy'); assert.equal(vol(N).fs, 'NTFS'); assert.equal(vol(F).fs, 'FAT32'); assert.equal(vol(X).fs, 'exFAT'); assert(vol(R) && !vol(R).fs && vol(R).size > 1e6, 'partycja bez systemu plików ma rozmiar');
-  for (const l of [N, F, X]) { for (const f in files) { const p = path.join(l + ':\\', f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, files[f]); } flush(l); for (const f in files) fs.unlinkSync(path.join(l + ':\\', f)); flush(l); }
+  for (const l of [N, F, X]) { for (const f in files) { const p = path.join(l + ':\\', f); if (path.dirname(p).length > 3) fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, files[f]); } flush(l); for (const f in files) fs.unlinkSync(path.join(l + ':\\', f)); flush(l); }
   const link = path.join(W, 'skrot'); fs.symlinkSync(N + ':\\', link, 'junction'); execFileSync('subst', ['Q:', N + ':\\']);
   for (const [id, l] of [['vol:' + N, N], ['vol:' + F, F], ['vol:' + X, X], [diskOf(N), N], [diskOf(F), F]]) {
     const s = await ok('scan', { id, deep: true }); assert.equal(s.source.bad, 0, 'nieczytelne: ' + s.source.bad); await ok('select', { all: { hideBad: false }, on: true });
@@ -23,6 +23,7 @@ require(path.join(APP, 'main.js'));
     open = path.join(W, 'odzyskane-' + id.replace(/\W/g, '')); assert.equal((await ok('pickDest')).why, '', 'C: dozwolony'); const r = await ok('recover', {}); const got = walk(open).map((f) => [path.relative(open, f), sha(fs.readFileSync(f))]);
     console.log(id, JSON.stringify(s.quality), 'zapisane', r.ok, got.map((g) => g[0]).join(' | ')); for (const f in files) assert(got.some((g) => g[1] === sha(files[f])), `${id}: brak ${f}`); if (l !== F) assert(got.some((g) => g[0].endsWith(path.join('Wakacje', 'żółta łódź.png'))), 'nazwa i folder');
   }
+  await ok('scan', { id: 'vol:' + N }); await ok('select', { all: {}, on: true }); open = X + ':\\'; assert.equal((await ok('pickDest')).why, ''); const root = await ok('recover', {}); assert(root.ok >= 3 && !root.errors.length, 'zapis wprost na dysku ' + open + ': ' + JSON.stringify(root)); assert(fs.existsSync(X + ':\\notatka.txt')); // katalog główny pendrive'a
   const raw = await ok('scan', { id: 'vol:' + R, deep: true }); console.log('bez systemu plików:', JSON.stringify(raw));
   save = N + ':\\kopia.img'; assert.equal((await api('makeImage', 'vol:' + N)).error, 'SAME'); save = path.join(W, 'kopia.img'); const im = await ok('makeImage', 'vol:' + N); assert.equal(im.badBytes, 0); const s = await ok('scan', { id: im.id }); assert(s.count >= 3, 'szukanie w kopii');
   save = path.join(W, 'wyniki.pakerodz'); await ok('scan', { id: 'vol:' + N }); await ok('save'); open = save; const back = await ok('load'); assert.equal(back.source.id, 'vol:' + N, 'wczytane wyniki wskazują nośnik'); open = N + ':\\'; assert.equal((await ok('pickDest')).why, 'SAME', 'blokada po wczytaniu');

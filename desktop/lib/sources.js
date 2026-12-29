@@ -3,7 +3,7 @@
 const path = require('path');
 
 // Temperatura i zwykłe zużycie nie przeszkadzają w odzyskiwaniu; ostrzegamy przy oznakach uszkodzenia.
-const hurt = (d) => ((d.smartInfo && d.smartInfo.findings) || []).some((f) => (f.level === 'bad' && f.key !== 'temp' && f.key !== 'wear') || (f.key === 'errors' && f.level !== 'good'));
+const hurt = (d) => ((d.smartInfo && d.smartInfo.findings) || []).some((f) => (f.level === 'bad' && f.key !== 'temp' && f.key !== 'wear') || (f.key === 'errors' && f.level === 'warn'));
 
 function isSystem(mount, env = process.env, platform = process.platform) {
   if (platform === 'win32') return !!env.SystemDrive && mount.slice(0, 2).toUpperCase() === env.SystemDrive.toUpperCase();
