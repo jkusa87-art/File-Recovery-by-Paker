@@ -49,7 +49,7 @@ class Engine {
   async image({ source, dest }) { this.ctl = { cancelled: false }; const rd = await Reader.open(source.path, source.size); try { await layout(rd); return await makeImage(rd, dest, (p, n) => this.send({ stage: 'image', p, found: n }), this.ctl); } finally { await rd.close(); } }
   async save(file) { await fs.promises.writeFile(file, await gz(JSON.stringify({ format: 'paker-recovery', v: 1, src: this.src, resume: this.resume, files: this.files }))); return true; }
   async load({ file, sources }) { // plik sesji jest niezaufany: sprawdzamy kształt i nośnik
-    const o = JSON.parse((await ungz(await fs.promises.readFile(file), { maxOutputLength: 1 << 30 })).toString('utf8')); const n = (x) => Number.isSafeInteger(x) && x >= 0;
+    const o = JSON.parse((await ungz(await fs.promises.readFile(file), { maxOutputLength: Math.min(1 << 30, require('buffer').constants.MAX_LENGTH) })).toString('utf8')); const n = (x) => Number.isSafeInteger(x) && x >= 0;
     if (o.format !== 'paker-recovery' || o.v !== 1 || !o.src || typeof o.src.print !== 'string' || !Array.isArray(o.files)) throw new Error('SESSION');
     let src = null; for (const s of sources) { let rd; try { rd = await Reader.open(s.path, s.size); const p = (await layout(rd)).filter((x) => !(x.vol && x.vol.locked)); if (JSON.stringify([rd.size, p.map((x) => ({ fs: x.vol ? x.vol.fs : '', size: x.size, off: x.off, serial: x.vol && x.vol.serial }))]) === o.src.print) src = s; } catch { /* inny nośnik */ } finally { if (rd) await rd.close(); } if (src) break; }
     if (!src) throw new Error('OTHER_DRIVE'); this.reset(); this.src = { ...src, print: o.src.print, parts: JSON.parse(o.src.print)[1], deep: !!o.src.deep };
