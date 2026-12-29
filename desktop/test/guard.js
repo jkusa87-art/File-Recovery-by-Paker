@@ -27,7 +27,7 @@ t('nośnik podpięty jako folder na innym dysku', async () => assert.equal(await
 
 const lin = { '/dev/sdb': [100n], '/dev/sdb1': [101n], '/dev/dm-0': [102n], '/dev/mapper/tajne': [102n, '/dev/dm-0'], '/dev/sda1': [50n] };
 const lio = (devs) => ({ realpath: async (p) => (lin[p] && lin[p][1]) || p, stat: async (p) => { if (lin[p]) return { rdev: lin[p][0], dev: 1n }; for (const k in devs) if (p.startsWith(k)) return { dev: devs[k], rdev: 0n }; throw enoent(); } });
-const L = (s, d, dev, m) => G.checkLinux(s, d, lio({ '/': dev }), async () => m);
+const L = async (s, d, dev, m) => { path.resolve = (x) => x; try { return await G.checkLinux(s, d, lio({ '/': dev }), async () => m); } finally { path.resolve = real; } };
 const sdb = { type: 'drive', path: '/dev/sdb', under: ['/dev/sdb', '/dev/sdb1', '/dev/mapper/tajne'] };
 t('Linux: partycja, zaszyfrowany wolumin i btrfs na skanowanym dysku', async () => { assert.equal(await L(sdb, '/mnt/x', 101n, { source: '/dev/sdb1', fstype: 'ext4' }), 'SAME'); assert.equal(await L(sdb, '/mnt/x', 102n, null), 'SAME'); assert.equal(await L(sdb, '/mnt/x', 55n, { source: '/dev/sdb1[/dom]', fstype: 'btrfs' }), 'SAME'); });
 t('Linux: inny dysk dozwolony, nieznane miejsce nie', async () => { assert.equal(await L(sdb, '/home/x', 50n, { source: '/dev/sda1', fstype: 'ext4' }), ''); assert.equal(await L(sdb, '/x', 9n, { source: 'overlay', fstype: 'overlay' }), 'UNKNOWN'); assert.equal(await L(sdb, '/x', 9n, null), 'UNKNOWN'); });
