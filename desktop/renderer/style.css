@@ -4,7 +4,8 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
 body { font: 14px/1.4 "Segoe UI", system-ui, Roboto, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; }
-header { background: var(--head); color: #fff; padding: 8px 22px; display: flex; align-items: center; }
+header { background: var(--head); color: #fff; padding: 8px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+header button { border: 0; background: rgba(255,255,255,.16); color: #fff; white-space: nowrap; } header button:hover:enabled { background: rgba(255,255,255,.28); }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .logo { width: 46px; height: 46px; object-fit: contain; }
 h1 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; } h1 i { font-style: normal; } h1 span { font-weight: 400; opacity: .8; font-size: 15px; }
@@ -77,3 +78,10 @@ input[type=search] { font: inherit; padding: 7px 10px; border: 1px solid var(--l
 /* wąskie okno: data zostaje w szczegółach obok */
 @media (max-width: 1140px) { aside { width: 250px; } .side { width: 190px; } .row { grid-template-columns: 34px minmax(110px, 3fr) minmax(60px, 2fr) 74px 98px; } .row > :nth-child(5) { display: none; } }
 @media (max-height: 700px) { .start > img { display: none; } }
+
+/* instrukcja „Jak to działa” – nad belką (1500) i ikonami (2000) */
+.guide { position: fixed; inset: 0; z-index: 2100; display: flex; align-items: center; justify-content: center; padding: 10px; background: #000a; }
+.gbox { width: min(960px, 100%); height: min(700px, 100%); display: flex; flex-direction: column; padding: 8px 10px 10px; border-radius: 14px; background: #f3f6fc; color: #18202f; } :root[data-theme="dark"] .gbox { background: #141b2b; color: #e7ecf6; }
+.ghead { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 4px; }
+.ghead .gx { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; font-size: 24px; line-height: 1; } .ghead .gx:hover, .ghead .gx:focus-visible { background: #8883; }
+.gbox iframe { flex: 1; min-height: 0; width: 100%; border: 0; border-radius: 8px; } .gbox p { margin: auto; padding: 20px; text-align: center; }

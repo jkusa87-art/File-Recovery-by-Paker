@@ -179,5 +179,14 @@
   $('#scroll').onkeydown = (e) => { const n = Math.floor($('#scroll').clientHeight / RH) - 1, d = { ArrowDown: 1, ArrowUp: -1, PageDown: n, PageUp: -n, Home: -1e9, End: 1e9 }[e.key]; if (d && total) { e.preventDefault(); go(at + d); } else if (e.key === ' ' && at >= 0) { e.preventDefault(); toggle(at); } };
   $('#pickDest').onclick = () => showDest(false, api.pickDest()); $('#go').onclick = recover;
   api.onAskClose(async (running) => { const a = await ask(T('Zamknąć program?'), T(running ? 'Program jeszcze pracuje.' : 'Wyniki szukania nie są zapisane.'), [[T('Zamknij program'), 1], [T('Anuluj'), 0, true]]); api.close(!!a); });
+  // instrukcja „Jak to działa” (wspólna dla programów: pakersoft.com/pomoc); otwiera się na temacie, który pasuje do wybranego dysku
+  $('#howTo').onclick = () => {
+    const s = cur(), g = !s || view !== 'Start' ? 0 : s.hurt ? 2 : s.type === 'volume' && !s.fs ? 1 : s.media === 'SSD' ? 4 : 0, name = T('Jak to działa'), d = document.createElement('div');
+    d.className = 'guide'; d.dataset.notr = ''; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', name); d.innerHTML = '<div class="gbox"><div class="ghead"><b></b><button type="button" class="gx">×</button></div></div>';
+    d.querySelector('b').textContent = name; const x = d.querySelector('.gx'), f = document.createElement(navigator.onLine ? 'iframe' : 'p'); x.title = x.ariaLabel = T('Zamknij'); f.title = name;
+    if (navigator.onLine) f.src = `https://pakersoft.com/pomoc/?app=file-recovery&embed=1&g=${g}&lang=${lang}&theme=${document.documentElement.dataset.theme || 'light'}`; else f.textContent = T('Do obejrzenia instrukcji potrzebny jest internet.');
+    const close = () => { d.remove(); document.removeEventListener('keydown', key); $('#howTo').focus(); }, key = (e) => { if (e.key === 'Escape') close(); };
+    d.firstChild.append(f); document.addEventListener('keydown', key); d.onclick = (e) => { if (e.target === d || e.target === x) close(); }; document.body.append(d); x.focus();
+  };
   redraw(); refresh();
 })();

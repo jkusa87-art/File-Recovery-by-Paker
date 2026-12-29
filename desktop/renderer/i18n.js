@@ -113,7 +113,10 @@ Porzuć|Discard|Verwerfen|Abandonner|Descartar|Scarta|Descartar|Weggooien|Zahodi
 Anuluj|Cancel|Abbrechen|Annuler|Cancelar|Annulla|Cancelar|Annuleren|Zrušit|Zrušiť|Скасувати|Отмена|İptal|取消
 Zamknąć program?|Close the program?|Programm schließen?|Fermer le programme ?|¿Cerrar el programa?|Chiudere il programma?|Fechar o programa?|Programma sluiten?|Zavřít program?|Zavrieť program?|Закрити програму?|Закрыть программу?|Program kapatılsın mı?|关闭程序？
 Program jeszcze pracuje.|The program is still working.|Das Programm arbeitet noch.|Le programme travaille encore.|El programa sigue trabajando.|Il programma sta ancora lavorando.|O programa ainda está trabalhando.|Het programma is nog bezig.|Program ještě pracuje.|Program ešte pracuje.|Програма ще працює.|Программа ещё работает.|Program hâlâ çalışıyor.|程序仍在运行。
-Zamknij program|Close|Schließen|Fermer|Cerrar|Chiudi|Fechar|Sluiten|Zavřít|Zavrieť|Закрити|Закрыть|Kapat|关闭`;
+Zamknij program|Close|Schließen|Fermer|Cerrar|Chiudi|Fechar|Sluiten|Zavřít|Zavrieť|Закрити|Закрыть|Kapat|关闭
+Jak to działa|How it works|So funktioniert es|Comment ça marche|Cómo funciona|Come funziona|Como funciona|Zo werkt het|Jak to funguje|Ako to funguje|Як це працює|Как это работает|Nasıl çalışır|使用方法
+Zamknij|Close|Schließen|Fermer|Cerrar|Chiudi|Fechar|Sluiten|Zavřít|Zavrieť|Закрити|Закрыть|Kapat|关闭
+Do obejrzenia instrukcji potrzebny jest internet.|You need an internet connection to view the guide.|Für die Anleitung wird eine Internetverbindung benötigt.|Une connexion Internet est nécessaire pour voir le guide.|Necesitas conexión a Internet para ver la guía.|Per vedere la guida serve una connessione a Internet.|É preciso internet para ver o guia.|Voor de uitleg is een internetverbinding nodig.|K zobrazení návodu je potřeba internet.|Na zobrazenie návodu je potrebný internet.|Для перегляду інструкції потрібен інтернет.|Для просмотра инструкции нужен интернет.|Kılavuzu görmek için internet gerekir.|查看指南需要联网。`;
   var KEY = 'paker-lang';
   function sys() {
     var l = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);

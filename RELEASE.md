@@ -1,5 +1,5 @@
-# File Recovery by Paker 0.9.0 (wersja testowa)
+# File Recovery by Paker 0.9.1 (wersja testowa)
 
-Pierwsza wersja. Odzyskuje skasowane pliki z dysków, pendrive'ów i kart (NTFS, FAT, exFAT). Nie instaluj jej na dysku, z którego zniknęły pliki.
+Nowość: instrukcja „Jak to działa” z ekranami programu, do obejrzenia i do czytania, w 14 językach. Nie instaluj programu na dysku, z którego zniknęły pliki.
 
-First version. Recovers deleted files from drives, USB sticks and cards (NTFS, FAT, exFAT). Do not install it on the drive your files disappeared from.
+New: a “How it works” guide with real screens of the program, to watch or read, in 14 languages. Do not install the program on the drive your files disappeared from.

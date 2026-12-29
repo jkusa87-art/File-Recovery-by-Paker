@@ -24,7 +24,8 @@ require(path.join(APP, 'main.js'));
   const modal = "!document.querySelector('#modal').hidden", ok = async (n = 1) => { await click(`#mBtns button:nth-child(${n})`); await wait(100); };
   await until("!document.querySelector('#refresh').disabled && document.querySelectorAll('.src').length", 'lista dysków'); await shot('1-start');
   if (process.platform !== 'win32') { await js("document.querySelectorAll('.src')[0].click()"); await shot('2-ssd-systemowy'); await js("document.querySelectorAll('.src')[4].click()"); await shot('2-bez-systemu-plikow'); }
-  open = IMG; await click('#openImage'); await until("document.querySelector('.src[aria-pressed=true]') && !document.querySelector('#fast').disabled", 'otwarty obraz');
+  await click('#howTo'); await until("document.querySelector('.guide iframe').src.includes('app=file-recovery&embed=1&g=')", 'instrukcja'); await click('.gx'); assert(!(await js("!!document.querySelector('.guide')")));
+  open = IMG; await click('#openImage'); await until("document.querySelector('.src[aria-pressed=true]') && document.querySelector('.src[aria-pressed=true]').dataset.id.startsWith('img:') && !document.querySelector('#fast').disabled", 'otwarty obraz');
   await click('#fast'); await until("!document.querySelector('#vResults').hidden", 'wyniki szybkie'); await until("document.querySelectorAll('#rows .row span').length", 'wiersze'); await shot('3-szybkie');
   await click('#more'); await until("!document.querySelector('#vResults').hidden && document.querySelector('#more').hidden", 'wyniki głębokie');
   assert.equal(await js("document.querySelector('#go').disabled"), true); await click('#allBox'); await until("!document.querySelector('#go').disabled", 'można odzyskać');
