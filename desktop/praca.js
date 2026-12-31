@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const LOG=(...a)=>{try{require('fs').appendFileSync('C:/diag.log',new Date().toISOString().slice(11,23)+' '+a.join(' ')+'\n')}catch{}};
 // Standard aktualizacji rodziny Paker, wspólna część procesu głównego (razem z wznowienie.js i zajete.js).
 // Okno oddaje stan przez window.pakerZapiszPrace() – obiekt albo false, gdy teraz nie można zamknąć – a po aktualizacji dostaje go w window.pakerWroc(stan).
 const fs = require('fs'), path = require('path');
@@ -10,12 +10,12 @@ module.exports = function ({ app, window, idle, may = () => true, end = () => {}
     const w = window(); if (!w || w.isDestroyed()) return may();
     const state = async (ms) => may() && (await idle(ms)) && w.webContents.executeJavaScript(script);
     if (!(await state(12000))) return false;
-    w.webContents.session.flushStorageData();
+    LOG('stan 1'); w.webContents.session.flushStorageData();
     await new Promise((r) => setTimeout(r, 1000)); // Chromium zapisuje localStorage na dysk w osobnym procesie
     const work = await state(3000); // ostatnie słowo: przez tę sekundę mogło się coś zacząć
-    if (!work || !may()) return false;
+    LOG('stan 2',JSON.stringify(work),may());if (!work || !may()) return false;
     fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify({ at: Date.now(), work }));
-    await end(); return true;
+    LOG('koniec?'); await end(); LOG('koniec'); return true;
   }
   /* po utworzeniu okna: oddaje mu zapamiętany stan; plik znika, gdy okno go przyjmie */
   function restore() {

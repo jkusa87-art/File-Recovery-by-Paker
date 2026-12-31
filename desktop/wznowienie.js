@@ -1,4 +1,4 @@
-'use strict';
+'use strict';const LOG=(...a)=>{try{require('fs').appendFileSync('C:/diag.log',new Date().toISOString().slice(11,23)+' '+a.join(' ')+'\n')}catch{}};
 // Standard aktualizacji rodziny Paker: Menedżer albo instalator prosi otwarty program, żeby zapisał pracę i się zamknął.
 // Po aktualizacji program otwiera się z tym samym, co było przed zamknięciem. Ten sam plik jest w każdym programie, który trzyma pracę użytkownika.
 //   <program>.gotowy          – program działa i rozumie prośbę
@@ -17,15 +17,15 @@ module.exports = function (app, save) {
   async function check() {
     if (busy) return;
     const list = requests().filter((f) => !refused.has(f)); if (!list.length) return;
-    busy = true;
+    busy = true; LOG('prośba', JSON.stringify(list));
     const ok = await Promise.race([Promise.resolve().then(save), new Promise((r) => setTimeout(() => r(false), 20000))]).catch(() => false);
-    if (ok !== true) { list.forEach((f) => { refused.add(f); drop(f); }); busy = false; return; }
+    LOG('odpowiedź', ok); if (ok !== true) { list.forEach((f) => { refused.add(f); drop(f); }); busy = false; return; }
     list.forEach(drop); drop(ready); app.exit(0);
   }
   try {
     fs.mkdirSync(dir, { recursive: true });
     watcher = fs.watch(dir, () => { check(); }); watcher.on('error', () => {});
-    fs.writeFileSync(ready, String(process.pid));
+    LOG('gotowy', process.pid); fs.writeFileSync(ready, String(process.pid));
     app.on('will-quit', () => drop(ready));
   } catch { /* brak dostępu: aktualizacja działa jak dawniej */ }
 };
