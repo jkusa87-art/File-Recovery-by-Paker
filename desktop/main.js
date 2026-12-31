@@ -1,8 +1,5 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell, powerSaveBlocker } = require('electron');
-/* Program działa jako administrator, a jego odizolowane procesy okna mają obniżone uprawnienia. Bez tego Windows może żądać dla nich ponownej zgody
-   administratora: żaden się wtedy nie uruchamia i program zamyka się po 2 sekundach. Izolacja zostaje włączona. */
-if (process.platform === 'win32') process.env.__COMPAT_LAYER = 'RunAsInvoker';
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const calm = require('./zajete.js'); // przed pierwszym ipcMain.handle
 const fs = require('fs'), path = require('path');
@@ -157,7 +154,8 @@ on('session:load', () => task('load', async () => {
 on('site', () => shell.openExternal(SITE));
 on('close', (yes) => { if (!yes) { closing = false; return false; } closing = true; job.cancel(); if (win) win.close(); return true; });
 
-if (!app.requestSingleInstanceLock()) app.quit();
+if (require('./administrator.js')({ app, dialog, name: 'File Recovery by Paker' })) app.exit(0);
+else if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => {

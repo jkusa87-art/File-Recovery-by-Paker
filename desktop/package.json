@@ -17,10 +17,10 @@
   "build": {
     "appId": "com.pakersoft.filerecovery",
     "productName": "File Recovery by Paker",
-    "files": ["main.js", "wznowienie.js", "zajete.js", "praca.js", "menu-pol.js", "paker-folder.js", "preload.js", "lib/**", "renderer/**", "build/icon.png"],
+    "files": ["main.js", "wznowienie.js", "zajete.js", "praca.js", "administrator.js", "menu-pol.js", "paker-folder.js", "preload.js", "lib/**", "renderer/**", "build/icon.png"],
     "asarUnpack": ["lib/**"],
     "win": {
-      "target": "dir", "icon": "build/icon.ico", "requestedExecutionLevel": "requireAdministrator",
+      "target": "dir", "icon": "build/icon.ico", "requestedExecutionLevel": "asInvoker",
       "extraResources": [{ "from": "vendor/win", "to": "tools" }, { "from": "vendor/THIRD-PARTY.txt", "to": "tools/THIRD-PARTY.txt" }]
     },
     "linux": {
