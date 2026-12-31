@@ -19,48 +19,20 @@ jobs:
       - name: Build folderu aplikacji
         working-directory: desktop
         run: npm run dist:win -- --publish never
-      - name: Próba dołączonych narzędzi na zbudowanej aplikacji
-        run: node tools/smoke.js "desktop/dist/win-unpacked/resources/tools"
-      - name: Próba na prawdziwych dyskach Windows (NTFS, FAT32, exFAT, bez systemu plików)
+      - name: Uruchomienia
         shell: pwsh
         run: |
-          tests/dyski.ps1
-          $env:PAKER_APP = 'desktop/dist/win-unpacked/resources/app.asar'
-          & (Resolve-Path desktop/node_modules/electron/dist/electron.exe) tests/windows.cjs N F X R | Out-String -Stream
-          if ($LASTEXITCODE -ne 0) { throw "próba na dyskach" }
-      - name: Okno programu zostaje otwarte
-        shell: pwsh
-        run: |
-          # okno ma się pojawić i zostać (program z uprawnieniami administratora potrafił zniknąć po 2 sekundach)
-          function Keep-Window($exe, $root, $times) {
+          (Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System | Select-Object EnableLUA, ConsentPromptBehaviorAdmin | Out-String)
+          $root = (Resolve-Path desktop\dist\win-unpacked).Path; $exe = "$root\File Recovery by Paker.exe"
+          function Go($t) {
+            Write-Host "==== $t"; Remove-Item C:\diag.log -ErrorAction SilentlyContinue
             $env:ELECTRON_ENABLE_LOGGING = '1'
-            foreach ($n in 1..$times) {
-              $run = Start-Process -FilePath $exe -PassThru -RedirectStandardError "err.txt" -RedirectStandardOutput "out.txt"
-              $seen = $false
-              foreach ($i in 1..20) { Start-Sleep 1; $run.Refresh(); if ($run.HasExited) { break }; if ($run.MainWindowHandle -ne 0) { $seen = $true } }
-              Write-Host "$exe, próba ${n}: $i s, zamknięty: $($run.HasExited), okno: $($run.MainWindowTitle)"
-              if ($run.HasExited -or -not $seen -or $run.MainWindowTitle -notmatch 'Paker') { Get-Content err.txt, out.txt | Select-Object -First 15; throw "program did not keep its window" }
-              Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($root) } | Stop-Process -Force; Start-Sleep 3
-            }
+            $p = Start-Process -FilePath $exe -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt; Start-Sleep 25
+            Get-CimInstance Win32_Process -Filter "Name='File Recovery by Paker.exe'" | ForEach-Object { "$($_.ProcessId) $($_.CreationDate) " + ($_.CommandLine -replace '.*(--type=\S+).*','$1') }
+            Get-Content C:\diag.log; Get-Content err.txt, out.txt | Select-Object -First 20
+            Get-Process 'File Recovery by Paker' | Stop-Process -Force; Start-Sleep 3
           }
-          $root = (Resolve-Path desktop\dist\win-unpacked).Path
-          Keep-Window (Join-Path $root 'File Recovery by Paker.exe') $root 2
-      - name: Instalator (NSIS)
-        shell: pwsh
-        run: |
-          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
-          $v = node -p "require('./desktop/package.json').version"
-          Push-Location desktop\installer
-          & "C:\Program Files (x86)\NSIS\makensis.exe" /DVERSION=$v /DSRCDIR=..\dist\win-unpacked filerecovery.nsi
-          if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
-          Pop-Location
-          Copy-Item "desktop\installer\FileRecovery-Setup-$v.exe" FileRecovery-Windows.exe
-      - name: Aktualizacja otwartego programu
-        shell: pwsh
-        run: |
-          node tests/wznowienie.cjs; if ($LASTEXITCODE) { throw 'zapis pracy' }
-          try {
-            ./tests/wznowienie.ps1 -Setup FileRecovery-Windows.exe -Exe "$env:ProgramFiles\File Recovery by Paker\File Recovery by Paker.exe"
-          } finally { Get-Content C:\diag.log }
-      - uses: actions/upload-artifact@v4
-        with: { name: windows-installer, path: FileRecovery-Windows.exe }
+          Go 'jak jest'
+          $env:__COMPAT_LAYER = 'RunAsInvoker'; Go 'zmienna z zewnatrz'; $env:__COMPAT_LAYER = $null
+          $d = Join-Path $env:ProgramFiles 'File Recovery by Paker'; Copy-Item $root $d -Recurse; $exe = "$d\File Recovery by Paker.exe"; Go 'Program Files'
+          $env:PROBA_BEZ = '1'; Go 'bez zmiennej'; $env:PROBA_BEZ = $null

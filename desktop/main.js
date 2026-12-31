@@ -1,8 +1,9 @@
-'use strict';
+'use strict';const LOG=(...a)=>{try{require('fs').appendFileSync('C:/diag.log',new Date().toISOString().slice(11,23)+' '+a.join(' ')+'\n')}catch{}};
+require('electron').app.on('child-process-gone',(e,d)=>LOG('child gone',JSON.stringify(d))).on('web-contents-created',(e,w)=>{for(const n of ['did-start-loading','dom-ready','did-finish-load','did-fail-load','render-process-gone','unresponsive','preload-error'])w.on(n,(...a)=>LOG(n,JSON.stringify(a.slice(1)).slice(0,300)));w.on('console-message',(e,l,m)=>LOG('console',m));});
 const { app, BrowserWindow, ipcMain, dialog, shell, powerSaveBlocker } = require('electron');
 /* Program działa jako administrator, a jego odizolowane procesy okna mają obniżone uprawnienia. Bez tego Windows może żądać dla nich ponownej zgody
    administratora: żaden się wtedy nie uruchamia i program zamyka się po 2 sekundach. Izolacja zostaje włączona. */
-if (process.platform === 'win32') process.env.__COMPAT_LAYER = 'RunAsInvoker';
+if (!process.env.PROBA_BEZ) process.env.__COMPAT_LAYER = 'RunAsInvoker';
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const calm = require('./zajete.js'); // przed pierwszym ipcMain.handle
 const fs = require('fs'), path = require('path');
