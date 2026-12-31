@@ -1,5 +1,5 @@
-# File Recovery by Paker 0.9.1 (wersja testowa)
+# File Recovery by Paker 0.9.2 (wersja testowa)
 
-Nowość: instrukcja „Jak to działa” z ekranami programu, do obejrzenia i do czytania, w 14 językach. Nie instaluj programu na dysku, z którego zniknęły pliki.
+Aktualizacja przy otwartym programie: program sam się zamyka i otwiera ponownie. Gdy szuka albo ma niezapisane wyniki, odmawia, bo ich ciche zapisanie mogłoby nadpisać pliki do odzyskania.
 
-New: a “How it works” guide with real screens of the program, to watch or read, in 14 languages. Do not install the program on the drive your files disappeared from.
+Updating while the program is open: the program closes by itself and opens again. While searching or with unsaved results it refuses, because saving them silently could overwrite the files you want to recover.

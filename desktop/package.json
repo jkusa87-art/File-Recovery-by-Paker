@@ -1,7 +1,7 @@
 {
   "name": "file-recovery-by-paker",
   "productName": "File Recovery by Paker",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "File Recovery by Paker – odzyska skasowane pliki",
   "author": "PakerSoft (https://pakersoft.com)",
   "license": "GPL-3.0",
@@ -17,7 +17,7 @@
   "build": {
     "appId": "com.pakersoft.filerecovery",
     "productName": "File Recovery by Paker",
-    "files": ["main.js", "menu-pol.js", "paker-folder.js", "preload.js", "lib/**", "renderer/**", "build/icon.png"],
+    "files": ["main.js", "wznowienie.js", "zajete.js", "praca.js", "menu-pol.js", "paker-folder.js", "preload.js", "lib/**", "renderer/**", "build/icon.png"],
     "asarUnpack": ["lib/**"],
     "win": {
       "target": "dir", "icon": "build/icon.ico", "requestedExecutionLevel": "requireAdministrator",

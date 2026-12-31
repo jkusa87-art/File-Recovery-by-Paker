@@ -4,6 +4,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell, powerSaveBlocker } = require
    administratora: żaden się wtedy nie uruchamia i program zamyka się po 2 sekundach. Izolacja zostaje włączona. */
 if (process.platform === 'win32') process.env.__COMPAT_LAYER = 'RunAsInvoker';
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
+const calm = require('./zajete.js'); // przed pierwszym ipcMain.handle
 const fs = require('fs'), path = require('path');
 const saveDir = require('./paker-folder')('Odzyskiwanie plików', 'File Recovery'); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
 const drivesLib = require('./lib/drives'), sources = require('./lib/sources'), guard = require('./lib/guard');
@@ -159,7 +160,13 @@ on('close', (yes) => { if (!yes) { closing = false; return false; } closing = tr
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.whenReady().then(() => { createWindow(); app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); }); });
+  app.whenReady().then(() => {
+    createWindow();
+    // znalezionych plików nie zapisujemy po cichu: kopia mogłaby trafić na dysk, z którego odzyskujemy, i coś na nim nadpisać. Z wynikami program odmawia.
+    const work = require('./praca.js')({ app, window: () => win, idle: calm, may: () => !busy && !dirty, end: () => job.stop() }); work.restore(); // aktualizacja otwartego programu
+    require('./wznowienie.js')(app, work.save);
+    app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
+  });
   // zatrzymany zapis zdąży usunąć niedokończony plik
   app.on('window-all-closed', async () => { for (let i = 0; i < 50 && busy; i++) await new Promise((r) => setTimeout(r, 100)); await job.stop(); app.quit(); });
 }
