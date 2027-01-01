@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "File Recovery by Paker"
 !define EXE "File Recovery by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.9.2"
+  !define VERSION "0.9.3"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
